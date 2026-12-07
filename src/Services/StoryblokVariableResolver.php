@@ -163,8 +163,10 @@ class StoryblokVariableResolver
             $escaped = preg_quote($separator, '/');
 
             // Eliminar separadores duplicados: "- -" -> "-"
+            // Solo cuando el separador va precedido de un espacio, para no tocar guiones
+            // dentro de palabras ("All-Inclusive" no debe volverse "All- Inclusive").
             $text = preg_replace(
-                '/('.$escaped.'\s*)+/',
+                '/(?<=\s)(?:'.$escaped.'\s+)+(?=\S)/',
                 $separator.' ',
                 $text
             );
