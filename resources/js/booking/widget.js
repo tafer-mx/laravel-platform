@@ -82,6 +82,8 @@ export function bookingWidget(props = {}) {
         showDatePicker2: false,
         showGuestSelector: false,
         showOriginCityDropdown: false,
+        showResortSelector: false,
+        isCorp: config.destinationSelection === 'required',
         debounceTimer: null,
         lifecycle: Booking.createBookingLifecycle(),
 
@@ -265,6 +267,16 @@ export function bookingWidget(props = {}) {
             this.showGuestSelector = !this.showGuestSelector;
         },
 
+        toggleResortSelector() {
+            this.showResortSelector = !this.showResortSelector;
+        },
+
+        selectResort(resort) {
+            if (!store.selectDestination(resort?.value)) return false;
+            this.showResortSelector = false;
+            return true;
+        },
+
         async submitBooking() {
             if (!this.canSubmitBooking()) return;
             const submitRequest = isSticky
@@ -348,6 +360,18 @@ export function bookingWidget(props = {}) {
         filteredOriginCities: { get: () => flightDraft().airport.results },
         defaultOriginCities: { get: () => flightDraft().airport.defaults },
         isLoadingCities: { get: () => [Booking.AIRPORT_LOOKUP_STATE.LOADING_DEFAULTS, Booking.AIRPORT_LOOKUP_STATE.SEARCHING].includes(flightDraft().airport.status) },
+        resorts: { get: () => store.config.destinations },
+        selectedResort: {
+            get: () => store.selectedDestination,
+            set: value => {
+                const destination = store.config.destinations.find(item => item.value === value);
+                if (destination) store.selectDestination(value);
+            },
+        },
+        selectedResortName: {
+            get: () => store.selectedDestinationName,
+            set: value => { store.selectedDestinationName = value; },
+        },
     });
 
     return component;

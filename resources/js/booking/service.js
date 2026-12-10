@@ -7,9 +7,11 @@ export function setBookingSearchTracker(tracker) {
 
 export async function submitBookingRequest(params) {
     const childrenAges = params.childrenAgesArray ? params.childrenAgesArray() : [];
-    const bookingConfig = window.Alpine?.store('booking')?.config || {};
-    const hotelName = params.hotelName || bookingConfig.hotelName || bookingConfig.brand || '';
-    const hotelDisplayName = params.hotelDisplayName || bookingConfig.hotelDisplayName || hotelName;
+    const bookingState = window.Alpine?.store('booking');
+    const bookingConfig = bookingState?.config || {};
+    const selectedDestination = bookingConfig.destinations?.find(item => item.value === bookingState?.selectedDestination);
+    const hotelName = params.hotelName || selectedDestination?.hotelName || bookingConfig.hotelName || bookingConfig.brand || '';
+    const hotelDisplayName = params.hotelDisplayName || selectedDestination?.hotelDisplayName || bookingConfig.hotelDisplayName || hotelName;
 
     bookingSearchTracker?.({
         flightHotel: params.flightHotel,
