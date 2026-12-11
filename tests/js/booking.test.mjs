@@ -8,6 +8,7 @@ import { buildBookingMonthGrid } from '../../resources/js/booking/calendar.js';
 import { normalizeBookingConfig } from '../../resources/js/booking/config.js';
 import { submitBookingRequest } from '../../resources/js/booking/service.js';
 import * as Booking from '../../resources/js/index.js';
+import { RESORT, RESORTS, getResortBookingConfig, getResortDestinations } from '../../resources/js/booking/resorts.js';
 
 const fixedToday = new Date(2024, 1, 1);
 
@@ -19,9 +20,51 @@ test('exports the complete booking API through the package barrel', () => {
         'postBookingRequest',
         'normalizeBookingConfig',
         'registerBooking',
+        'getResortBookingConfig',
+        'getResortDestinations',
     ]) {
         assert.equal(typeof Booking[api], 'function', `${api} is exported from index.js`);
     }
+});
+
+test('resort enum matches PHP resort and region identifiers with booking metadata', () => {
+    assert.deepEqual(Object.values(RESORT), [
+        'garza-blanca',
+        'mousai',
+        'villa-palmar-cancun',
+        'sanctuary',
+        'sierra-lago',
+    ]);
+    assert.equal(RESORTS[RESORT.GARZA_BLANCA].regions['los-cabos'].code, 'GBLC');
+    assert.equal(RESORTS[RESORT.MOUSAI].regions.cancun.code, 'MSCN');
+    assert.equal(RESORTS[RESORT.VILLA_PALMAR_CANCUN].regions.corp.code, 'VPCN');
+    assert.equal(RESORTS[RESORT.SANCTUARY].parent, RESORT.GARZA_BLANCA);
+    assert.equal(RESORTS[RESORT.SANCTUARY].booking, null);
+    assert.equal(RESORTS[RESORT.SIERRA_LAGO].regions.mascota.code, 'SLPV');
+});
+
+test('resort booking configs preserve corporate destinations and adults-only Mousai policy', () => {
+    const garza = getResortBookingConfig(RESORT.GARZA_BLANCA, 'corp');
+    const mousai = getResortBookingConfig(RESORT.MOUSAI, 'corp', { locale: 'es' });
+    const villa = getResortBookingConfig(RESORT.VILLA_PALMAR_CANCUN, 'corp');
+
+    assert.equal(garza.destinationSelection, 'required');
+    assert.deepEqual(garza.destinations.map(destination => destination.value), ['cancun', 'los-cabos', 'puerto-vallarta']);
+    assert.equal(mousai.guestPolicy, 'adults-only');
+    assert.equal(mousai.guestLimits.kidsMax, 0);
+    assert.equal(mousai.guestLimits.infantsMax, 0);
+    assert.equal(mousai.destinations[0].label, 'Mousai Cancún');
+    assert.equal(villa.destinationSelection, 'none');
+    assert.deepEqual(getResortDestinations(RESORT.SANCTUARY), []);
+});
+
+test('Sierra Lago booking enum exposes Paraty and Roiback identifiers and currencies', () => {
+    const paraty = getResortBookingConfig(RESORT.SIERRA_LAGO, 'mascota');
+    const roiback = getResortBookingConfig(RESORT.SIERRA_LAGO, 'mascota', { engine: 'roiback' });
+
+    assert.equal(paraty.hotelName, 'tafer-sierra');
+    assert.equal(roiback.hotelName, 'sl');
+    assert.deepEqual(roiback.engineConfigurations.roiback.currencyByLocale, { en: 'usd', es: 'mxn' });
 });
 
 test('builds the complete leap-year month with Sunday-first alignment', () => {
@@ -214,6 +257,43 @@ test('booking submissions start the redirect loader and keep it open for redirec
 
         assert.equal(response.url, 'https://booking.example.test');
         assert.deepEqual(events, ['start']);
+    } finally {
+        globalThis.fetch = previousFetch;
+        if (previousWindow === undefined) delete globalThis.window;
+        else globalThis.window = previousWindow;
+        if (previousDocument === undefined) delete globalThis.document;
+        else globalThis.document = previousDocument;
+    }
+});
+
+test('booking service selects engine-specific hotel and currency from resort config', async () => {
+    const previousFetch = globalThis.fetch;
+    const previousWindow = globalThis.window;
+    const previousDocument = globalThis.document;
+    let request;
+    const target = new EventTarget();
+    const config = getResortBookingConfig(RESORT.SIERRA_LAGO, 'mascota');
+
+    try {
+        globalThis.window = Object.assign(target, {
+            Alpine: { store: () => ({ config, selectedDestination: '' }) },
+        });
+        globalThis.document = { documentElement: { lang: 'es' } };
+        globalThis.fetch = async (url, options) => {
+            request = { url, payload: JSON.parse(options.body) };
+            return { json: async () => ({ url: 'https://booking.example.test' }) };
+        };
+
+        await submitBookingRequest({
+            engine: 'roiback',
+            checkInDate: '2027-01-10',
+            checkOutDate: '2027-01-11',
+            adults: 2,
+        });
+
+        assert.match(request.url, /engine=roiback/);
+        assert.equal(request.payload.params.hotelName, 'sl');
+        assert.equal(request.payload.params.currency, 'mxn');
     } finally {
         globalThis.fetch = previousFetch;
         if (previousWindow === undefined) delete globalThis.window;

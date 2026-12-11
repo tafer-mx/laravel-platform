@@ -14,3 +14,4 @@ export * from './booking/widget.js';
 export * from './booking/cta.js';
 export * from './booking/service.js';
 export * from './booking/register.js';
+export * from './booking/resorts.js';
