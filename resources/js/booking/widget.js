@@ -271,7 +271,10 @@ export function bookingWidget(props = {}) {
             const submitRequest = isSticky
                 ? params => submitBookingRequest({ ...params, nights: undefined })
                 : submitBookingRequest;
-            const response = await Booking.submitBookingDraft(store, mode(), submitRequest);
+            const response = await Booking.submitBookingDraft(store, mode(), params => submitRequest({
+                ...params,
+                roomFilter: config.roomFilter || '',
+            }));
             if (response?.url) {
                 window.location.href = response.url;
                 return;

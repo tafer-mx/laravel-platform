@@ -44,10 +44,11 @@ export async function submitBookingRequest(params) {
             hotelName,
             lang,
             promoCode: params.promoCode || '',
-            roomSearch: params.roomSearch || '',
+            roomSearch: params.roomSearch || params.roomSlug || '',
             flightHotel: params.flightHotel || '',
         },
     };
+    if (params.roomFilter) payload.params.roomFilter = params.roomFilter;
     if (currency) payload.params.currency = currency;
 
     const middlewareBaseUrl = String(params.middlewareBaseUrl || bookingConfig.middlewareBaseUrl || import.meta.env?.VITE_MIDDLEWARE_BASE_URL || '').trim()
