@@ -34,6 +34,7 @@ use TAFER\Core\Storyblok\StoryblokCacheKey;
 use TAFER\Core\Storyblok\StoryblokCachePolicy;
 use TAFER\Core\Storyblok\StoryblokRequestFactory;
 use TAFER\Core\Storyblok\StoryblokWebhookInvalidator;
+use TAFER\Core\View\Components\Storyblok\BasicTextLink;
 use TAFER\Core\View\Components\StoryblokResolver;
 
 class TAFERServiceProvider extends ServiceProvider
@@ -195,6 +196,7 @@ class TAFERServiceProvider extends ServiceProvider
         // Class Components
         // https://laravel.com/docs/13.x/packages#view-components
         Blade::component('storyblok._resolver', StoryblokResolver::class);
+        Blade::component('storyblok.basic-text-link', BasicTextLink::class);
 
     }
 
