@@ -24,7 +24,7 @@ final class BasicTextLink extends Component
 
     public string $iconPosition = 'none';
 
-    public int $iconGap = 12;
+    public string $iconGapClass = 'gap-3';
 
     public string $classString = '';
 
@@ -115,7 +115,7 @@ final class BasicTextLink extends Component
             'left', 'right' => $this->blok['icon_position'],
             default => 'none',
         };
-        $this->iconGap = $this->resolveIconGap();
+        $this->iconGapClass = $this->resolveIconGapClass();
     }
 
     private function buildClasses(): string
@@ -169,15 +169,23 @@ final class BasicTextLink extends Component
         return implode(' ', $classes);
     }
 
-    private function resolveIconGap(): int
+    private function resolveIconGapClass(): string
     {
-        $gap = filter_var($this->blok['icon_gap'] ?? 12, FILTER_VALIDATE_INT);
+        $gap = (string) ($this->blok['icon_gap'] ?? '3');
+        $allowedGaps = [
+            '0',
+            '1',
+            '2',
+            '3',
+            '4',
+            '5',
+            '6',
+            '8',
+            '10',
+            '12',
+        ];
 
-        if ($gap === false) {
-            return 12;
-        }
-
-        return max(0, min(48, $gap));
+        return in_array($gap, $allowedGaps, true) ? 'gap-'.$gap : 'gap-3';
     }
 
     private function buildIconClasses(): string

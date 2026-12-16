@@ -76,14 +76,14 @@ it('supports CMS left and right icon positions and always underline', function (
             'link' => ['linktype' => 'url', 'url' => 'tel:+18009314613'],
             'icon_textlink' => ['filename' => 'https://a.storyblok.com/f/123/icon.png'],
             'icon_position' => 'right',
-            'icon_gap' => 24,
+            'icon_gap' => '6',
             'underline_mode' => 'always',
         ],
     ]);
 
     expect($component->hasIcon)->toBeTrue()
         ->and($component->iconPosition)->toBe('right')
-        ->and($component->iconGap)->toBe(24)
+        ->and($component->iconGapClass)->toBe('gap-6')
         ->and($component->classString)->toContain('underline')
         ->and($component->iconClassString)->toContain('underline')
         ->and($component->classString)->not->toContain('gap-3');
