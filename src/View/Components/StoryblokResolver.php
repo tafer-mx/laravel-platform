@@ -60,6 +60,10 @@ class StoryblokResolver extends Component
             return null;
         }
 
+        if ($componentName === 'basic-text-link') {
+            return 'storyblok.basic-text-link';
+        }
+
         foreach ($this->paths as $path) {
             $name = Str::after($path, 'components.').$componentName;
 
