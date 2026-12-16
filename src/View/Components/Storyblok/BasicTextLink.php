@@ -26,6 +26,8 @@ final class BasicTextLink extends Component
 
     public string $classString = '';
 
+    public string $iconClassString = '';
+
     public string $trackCategory = 'Link';
 
     public bool $isMenuButton = false;
@@ -56,6 +58,7 @@ final class BasicTextLink extends Component
         $this->resolveLink($requestCtx, $phoneResolver, $request);
         $this->resolveIcon();
         $this->classString = $this->buildClasses();
+        $this->iconClassString = $this->buildIconClasses();
     }
 
     public function render(): View
@@ -162,6 +165,37 @@ final class BasicTextLink extends Component
 
         if ($this->footerMode) {
             $classes[] = 'footer-link-no-arrow';
+        }
+
+        return implode(' ', $classes);
+    }
+
+    private function buildIconClasses(): string
+    {
+        $classes = [
+            'inline-flex',
+            'w-5',
+            'h-5',
+            'flex-shrink-0',
+            'text-inherit',
+        ];
+
+        $underlineMode = $this->underlineMode();
+
+        if ($underlineMode === 'always') {
+            $classes[] = 'underline';
+            $classes[] = 'hover:underline';
+        } elseif ($underlineMode === 'hover') {
+            $classes[] = 'no-underline';
+            $classes[] = 'hover:underline';
+        } else {
+            $classes[] = 'no-underline';
+        }
+
+        if (! $this->isMenuButton) {
+            $textColor = $this->textColor();
+            $classes[] = 'text-'.$textColor;
+            $classes[] = $this->hoverColor($textColor);
         }
 
         return implode(' ', $classes);
