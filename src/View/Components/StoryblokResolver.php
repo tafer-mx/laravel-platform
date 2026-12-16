@@ -2,6 +2,7 @@
 
 namespace TAFER\Core\View\Components;
 
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
 use Illuminate\View\Component;
@@ -60,10 +61,6 @@ class StoryblokResolver extends Component
             return null;
         }
 
-        if ($componentName === 'basic-text-link') {
-            return 'storyblok.basic-text-link';
-        }
-
         foreach ($this->paths as $path) {
             $name = Str::after($path, 'components.').$componentName;
 
@@ -72,7 +69,19 @@ class StoryblokResolver extends Component
             }
         }
 
-        return null;
+        return $this->resolveRegisteredClassComponent($componentName);
+    }
+
+    /**
+     * Resolve package class components registered with the Storyblok alias convention.
+     */
+    private function resolveRegisteredClassComponent(string $componentName): ?string
+    {
+        $alias = 'storyblok.'.$componentName;
+
+        return array_key_exists($alias, Blade::getClassComponentAliases())
+            ? $alias
+            : null;
     }
 
     /**
