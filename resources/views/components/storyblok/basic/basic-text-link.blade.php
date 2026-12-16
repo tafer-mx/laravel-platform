@@ -9,29 +9,25 @@
         @if($openNewTab && ! $isPhoneLink) target="_blank" rel="noopener noreferrer" @endif
         @if($isPhoneLink) aria-label="Call {{ $text }}" @endif>
         @if($hasIcon && $iconPosition === 'left')
-            <span class="{{ $iconClassString }}">
-                @if(str_ends_with($iconTextlink['filename'], '.svg'))
-                    {!! getSvgContent($iconTextlink['filename'], ['w-full', 'h-full'], $iconTextlink['alt'] ?? '') !!}
-                @else
-                    <img src="{{ storyblokImage($iconTextlink['filename']) }}"
-                         alt="{{ $iconTextlink['alt'] ?? '' }}"
-                         class="w-full h-full" loading="lazy">
-                @endif
-            </span>
+            @if(str_ends_with($iconTextlink['filename'], '.svg'))
+                {!! getSvgContent($iconTextlink['filename'], ['w-5', 'h-5', 'flex-shrink-0'], $iconTextlink['alt'] ?? '') !!}
+            @else
+                <img src="{{ storyblokImage($iconTextlink['filename']) }}"
+                     alt="{{ $iconTextlink['alt'] ?? '' }}"
+                     class="w-5 h-5 flex-shrink-0" loading="lazy">
+            @endif
         @endif
 
         <span>{{ $text }}</span>
 
         @if($hasIcon && $iconPosition === 'right')
-            <span class="{{ $iconClassString }}">
-                @if(str_ends_with($iconTextlink['filename'], '.svg'))
-                    {!! getSvgContent($iconTextlink['filename'], ['w-full', 'h-full'], $iconTextlink['alt'] ?? '') !!}
-                @else
-                    <img src="{{ storyblokImage($iconTextlink['filename']) }}"
-                         alt="{{ $iconTextlink['alt'] ?? '' }}"
-                         class="w-full h-full" loading="lazy">
-                @endif
-            </span>
+            @if(str_ends_with($iconTextlink['filename'], '.svg'))
+                {!! getSvgContent($iconTextlink['filename'], ['w-5', 'h-5', 'flex-shrink-0'], $iconTextlink['alt'] ?? '') !!}
+            @else
+                <img src="{{ storyblokImage($iconTextlink['filename']) }}"
+                     alt="{{ $iconTextlink['alt'] ?? '' }}"
+                     class="w-5 h-5 flex-shrink-0" loading="lazy">
+            @endif
         @endif
     </a>
 @elseif($text)

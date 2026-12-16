@@ -85,6 +85,5 @@ it('supports CMS left and right icon positions and always underline', function (
         ->and($component->iconPosition)->toBe('right')
         ->and($component->iconGapClass)->toBe('gap-6')
         ->and($component->classString)->toContain('underline')
-        ->and($component->iconClassString)->toContain('underline')
         ->and($component->classString)->not->toContain('gap-3');
 });
