@@ -1,6 +1,7 @@
 @if($href && $text)
     <a href="{{ $href }}"
         class="inline-flex {{ $classString }}"
+        @if($hasIcon) style="gap: {{ $iconGap }}px" @endif
         data-basic-text-link
         data-track-event="menu_trackevent"
         data-track-category="{{ $trackCategory }}"

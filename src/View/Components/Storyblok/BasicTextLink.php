@@ -24,6 +24,8 @@ final class BasicTextLink extends Component
 
     public string $iconPosition = 'none';
 
+    public int $iconGap = 12;
+
     public string $classString = '';
 
     public string $iconClassString = '';
@@ -113,6 +115,7 @@ final class BasicTextLink extends Component
             'left', 'right' => $this->blok['icon_position'],
             default => 'none',
         };
+        $this->iconGap = $this->resolveIconGap();
     }
 
     private function buildClasses(): string
@@ -128,10 +131,6 @@ final class BasicTextLink extends Component
             $classes[] = 'hover:underline';
         } else {
             $classes[] = 'no-underline';
-        }
-
-        if ($this->hasIcon) {
-            $classes[] = 'gap-3';
         }
 
         if ($this->isMenuButton) {
@@ -168,6 +167,17 @@ final class BasicTextLink extends Component
         }
 
         return implode(' ', $classes);
+    }
+
+    private function resolveIconGap(): int
+    {
+        $gap = filter_var($this->blok['icon_gap'] ?? 12, FILTER_VALIDATE_INT);
+
+        if ($gap === false) {
+            return 12;
+        }
+
+        return max(0, min(48, $gap));
     }
 
     private function buildIconClasses(): string
