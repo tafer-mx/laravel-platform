@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Cache;
 use TAFER\Core\Context\RequestCtx;
 use TAFER\Core\Storyblok\StoryblokLinkResolver;
 
@@ -224,6 +225,38 @@ if (! function_exists('cleanStoryblokText')) {
 }
 
 /**
+ * Descarga el SVG crudo de Storyblok una sola vez: en memoria durante la
+ * petición y en la caché de la app por un día. Solo se guarda un SVG válido;
+ * si la descarga falla (o pasa de 3 s) devuelve null y se reintenta después.
+ */
+if (! function_exists('fetchSvgSource')) {
+    function fetchSvgSource(string $url): ?string
+    {
+        static $memo = [];
+
+        if (isset($memo[$url])) {
+            return $memo[$url];
+        }
+
+        $key = 'svg-source:'.sha1($url);
+        $svg = Cache::get($key);
+
+        if (! is_string($svg) || $svg === '') {
+            $context = stream_context_create(['http' => ['timeout' => 3]]);
+            $svg = @file_get_contents($url, false, $context);
+
+            if (! is_string($svg) || ! str_contains($svg, '<svg')) {
+                return null;
+            }
+
+            Cache::put($key, $svg, now()->addDay());
+        }
+
+        return $memo[$url] = $svg;
+    }
+}
+
+/**
  * Obtiene y procesa un SVG de Storyblok para permitir control de colores
  *
  * @param  string  $url  URL del SVG en Storyblok
@@ -241,8 +274,12 @@ if (! function_exists('getSvgContent')) {
         }
 
         try {
-            // Obtener el contenido del SVG
-            $svgContent = file_get_contents($url);
+            // Obtener el contenido del SVG (con caché y tope de espera)
+            $svgContent = fetchSvgSource($url);
+
+            if ($svgContent === null) {
+                return $url;
+            }
 
             // Optimizar el SVG eliminando atributos de color inline
             $svgContent = preg_replace('/\s(fill|stroke)="[^"]*"/i', '', $svgContent);
