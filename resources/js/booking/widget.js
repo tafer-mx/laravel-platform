@@ -21,18 +21,7 @@ const DEFAULT_CONFIG = {
     middlewareBaseUrl: 'https://middleware.taferresorts.com',
 };
 
-function getBookingConfig(props) {
-    let pageConfig = window.bookingCoreConfig;
-    if (!pageConfig) {
-        const configNode = document.getElementById('booking-core-config');
-        try {
-            pageConfig = configNode?.textContent ? JSON.parse(configNode.textContent) : {};
-            window.bookingCoreConfig = pageConfig;
-        } catch {
-            pageConfig = {};
-        }
-    }
-
+function getBookingConfig(props, pageConfig = {}) {
     return {
         ...DEFAULT_CONFIG,
         ...pageConfig,
@@ -57,8 +46,8 @@ export function bookingWidget(props = {}) {
     const isSticky = variant === 'sticky';
     const isModal = variant === 'modal';
     const isHero = variant === 'hero';
-    const config = getBookingConfig(props);
     const store = window.Alpine.store('booking');
+    const config = getBookingConfig(props, store.config);
     store.configure(config);
 
     const locale = config.locale === 'es' ? 'es-MX' : 'en-US';
@@ -282,7 +271,10 @@ export function bookingWidget(props = {}) {
             const submitRequest = isSticky
                 ? params => submitBookingRequest({ ...params, nights: undefined })
                 : submitBookingRequest;
-            const response = await Booking.submitBookingDraft(store, mode(), submitRequest);
+            const response = await Booking.submitBookingDraft(store, mode(), params => submitRequest({
+                ...params,
+                roomFilter: config.roomFilter || '',
+            }));
             if (response?.url) {
                 window.location.href = response.url;
                 return;
