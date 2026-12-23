@@ -39,7 +39,7 @@ test('resort enum matches PHP resort and region identifiers with booking metadat
     assert.equal(RESORTS[RESORT.MOUSAI].regions.cancun.code, 'MSCN');
     assert.equal(RESORTS[RESORT.VILLA_PALMAR_CANCUN].regions.corp.code, 'VPCN');
     assert.equal(RESORTS[RESORT.SANCTUARY].parent, RESORT.GARZA_BLANCA);
-    assert.equal(RESORTS[RESORT.SANCTUARY].booking, null);
+    assert.equal(RESORTS[RESORT.SANCTUARY].booking.guestPolicy, 'family');
     assert.equal(RESORTS[RESORT.SIERRA_LAGO].regions.mascota.code, 'SLPV');
 });
 
@@ -56,6 +56,22 @@ test('resort booking configs preserve corporate destinations and adults-only Mou
     assert.equal(mousai.destinations[0].label, 'Mousai Cancún');
     assert.equal(villa.destinationSelection, 'none');
     assert.deepEqual(getResortDestinations(RESORT.SANCTUARY), []);
+});
+
+test('Sanctuary resolves its hotel by booking mode without becoming a corporate destination', () => {
+    const hotelOnly = getResortBookingConfig(RESORT.SANCTUARY, 'puerto-vallarta');
+    const hotelFlight = getResortBookingConfig(RESORT.SANCTUARY, 'puerto-vallarta', { mode: 'hotel-flight' });
+
+    assert.equal(hotelOnly.hotelName, 'tafer-garza-sanctuary');
+    assert.equal(hotelFlight.hotelName, 'tafer-garza-vallarta');
+    assert.equal(hotelOnly.hotelDisplayName, 'sanctuary');
+    assert.equal(hotelFlight.hotelDisplayName, 'sanctuary');
+    assert.deepEqual(hotelOnly.bookingModes, ['hotel-only', 'hotel-flight']);
+    assert.equal(hotelOnly.destinationSelection, 'none');
+    assert.deepEqual(getResortDestinations(RESORT.SANCTUARY), []);
+    assert.deepEqual(getResortDestinations(RESORT.GARZA_BLANCA).map(destination => destination.value), [
+        'cancun', 'los-cabos', 'puerto-vallarta',
+    ]);
 });
 
 test('Sierra Lago booking enum exposes Paraty and Roiback identifiers and currencies', () => {

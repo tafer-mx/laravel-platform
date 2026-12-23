@@ -128,11 +128,22 @@ export const RESORTS = deepFreeze({
             [RESORT_LOCATION.PUERTO_VALLARTA]: {
                 code: 'SNCTRY',
                 label: { en: 'Sanctuary', es: 'Sanctuary' },
-                booking: null,
+                booking: { hotelDisplayName: 'sanctuary' },
             },
         },
-        // No dedicated booking config was found in the four inspected sites.
-        booking: null,
+        booking: {
+            guestPolicy: 'family',
+            guestLimits: { adultsMax: 8, kidsMax: 4, infantsMax: 2, kidAgeMin: 4, kidAgeMax: 12 },
+            bookingModes: [BOOKING_MODE.HOTEL_ONLY, BOOKING_MODE.HOTEL_FLIGHT],
+            provider: 'tafer-middleware',
+            defaultEngine: 'paraty',
+            hotelNamesByMode: {
+                [BOOKING_MODE.HOTEL_ONLY]: 'tafer-garza-sanctuary',
+                [BOOKING_MODE.HOTEL_FLIGHT]: 'tafer-garza-vallarta',
+            },
+            corporateDestinationSelection: 'none',
+            corporateDestinationValues: [],
+        },
     },
     [RESORT.SIERRA_LAGO]: {
         slug: RESORT.SIERRA_LAGO,
@@ -191,13 +202,14 @@ export function getResortDestinations(resortSlug, locale = 'en') {
     }).filter(Boolean);
 }
 
-export function getResortBookingConfig(resortSlug, locationSlug = null, { engine, locale = 'en' } = {}) {
+export function getResortBookingConfig(resortSlug, locationSlug = null, { engine, mode, locale = 'en' } = {}) {
     const resort = getResort(resortSlug);
     if (!resort?.booking) return null;
 
     const booking = resort.booking;
     const region = locationSlug ? resort.regions[locationSlug] : null;
     const selectedEngine = engine || booking.defaultEngine;
+    const selectedMode = mode || booking.bookingModes[0];
     const engineConfig = booking.engines?.[selectedEngine] || {};
     const isCorporate = locationSlug === RESORT_LOCATION.CORPORATE;
     const corporateDestinations = isCorporate ? getResortDestinations(resortSlug, locale) : [];
@@ -213,10 +225,11 @@ export function getResortBookingConfig(resortSlug, locationSlug = null, { engine
         allowChildren: booking.guestPolicy !== 'adults-only',
         guestLimits: { ...booking.guestLimits },
         bookingModes: [...booking.bookingModes],
+        hotelNamesByMode: { ...(booking.hotelNamesByMode || {}) },
         provider: booking.provider,
         engine: selectedEngine,
         engineConfigurations: booking.engines || {},
-        hotelName: engineConfig.hotelName || region?.booking?.hotelName || null,
+        hotelName: booking.hotelNamesByMode?.[selectedMode] || engineConfig.hotelName || region?.booking?.hotelName || null,
         hotelDisplayName: region?.booking?.hotelDisplayName || resort.label,
         destinationSelection: isCorporate ? booking.corporateDestinationSelection : 'none',
         destinations: corporateDestinations,
