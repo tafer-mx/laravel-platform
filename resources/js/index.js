@@ -1,1 +1,2 @@
-export * from './storyblok/basic-text-link.js';
+export * from './storyblok/index.js';
+export * from './enums/index.js';
